@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/lib/auth-client";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export function ProtectedRoute({ children }: { children: React.ReactNode }) {
+function ProtectedRouteInner({ children }: { children: React.ReactNode }) {
   const { data: session, isPending } = useSession();
   const router = useRouter();
   const pathname = usePathname();
@@ -38,4 +38,18 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
 
   return <>{children}</>;
+}
+
+export function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          <Skeleton className="h-64 w-full" />
+        </div>
+      }
+    >
+      <ProtectedRouteInner>{children}</ProtectedRouteInner>
+    </React.Suspense>
+  );
 }

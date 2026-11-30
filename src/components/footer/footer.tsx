@@ -128,8 +128,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#E5E7EB] pt-6 text-xs text-[#4B5563] sm:flex-row dark:border-[#22352A] dark:text-gray-400">
           <p>
-            © {new Date().getFullYear()} Kindora — Together We Make a
-            Difference. All rights reserved.
+            © 2026 Kindora — Together We Make a Difference. All rights reserved.
           </p>
           <p>Built for communities, powered by volunteers.</p>
         </div>

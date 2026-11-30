@@ -33,8 +33,28 @@ export function RecentEventsSection() {
   }, []);
 
   React.useEffect(() => {
-    void loadEvents();
-  }, [loadEvents]);
+    let active = true;
+    getRecentEvents()
+      .then((data) => {
+        if (!active) return;
+        setEvents(data.slice(0, 6));
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load recent upcoming events."
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section className="bg-[#F2F4F1]/70 py-16 sm:py-20 dark:bg-[#0E1812]">

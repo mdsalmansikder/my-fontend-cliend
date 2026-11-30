@@ -35,7 +35,7 @@ export async function getBackendToken(forceRefresh = false): Promise<string | nu
   tokenPromise = (async () => {
     try {
       const res = await fetch("/api/backend-token", {
-        method: "GET",
+        method: "POST",
         credentials: "include",
         cache: "no-store",
       });

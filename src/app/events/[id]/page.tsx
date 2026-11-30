@@ -32,7 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 
-export default function EventDetailsPage() {
+function EventDetailsContent() {
   const params = useParams<{ id: string }>();
   const eventId = params?.id;
   const router = useRouter();
@@ -45,30 +45,36 @@ export default function EventDetailsPage() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [joining, setJoining] = React.useState(false);
-
-  const loadDetails = React.useCallback(async () => {
-    if (!eventId) return;
-    try {
-      setLoading(true);
-      setError(null);
-      const [eventData, participantsData] = await Promise.all([
-        getEventById(eventId),
-        getEventParticipants(eventId).catch(() => []),
-      ]);
-      setEvent(eventData);
-      setParticipants(participantsData);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load event details."
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [eventId]);
+  const [nowMs] = React.useState(() => Date.now());
 
   React.useEffect(() => {
-    void loadDetails();
-  }, [loadDetails]);
+    if (!eventId) return;
+    let active = true;
+
+    Promise.all([
+      getEventById(eventId),
+      getEventParticipants(eventId).catch(() => []),
+    ])
+      .then(([eventData, participantsData]) => {
+        if (!active) return;
+        setEvent(eventData);
+        setParticipants(participantsData);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error ? err.message : "Failed to load event details."
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [eventId]);
 
   const userEmail = session?.user?.email?.toLowerCase();
   const hasJoined = React.useMemo(() => {
@@ -138,7 +144,7 @@ export default function EventDetailsPage() {
     );
   }
 
-  const isPast = new Date(event.eventDate).getTime() <= Date.now();
+  const isPast = new Date(event.eventDate).getTime() <= nowMs;
   const participantCount = Math.max(
     event.participantsCount ?? 0,
     participants.length
@@ -327,5 +333,20 @@ export default function EventDetailsPage() {
         </div>
       </motion.div>
     </div>
+  );
+}
+
+export default function EventDetailsPage() {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+          <Skeleton className="mb-6 h-8 w-36" />
+          <Skeleton className="h-72 w-full rounded-3xl sm:h-96" />
+        </div>
+      }
+    >
+      <EventDetailsContent />
+    </React.Suspense>
   );
 }

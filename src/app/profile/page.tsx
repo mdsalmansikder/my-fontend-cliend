@@ -45,7 +45,6 @@ export default function ProfilePage() {
 
     async function loadProfile() {
       try {
-        setLoading(true);
         const [profileData, joinedData, createdData] = await Promise.all([
           getMyProfile().catch(() => null),
           getMyJoinedEvents().catch(() => []),

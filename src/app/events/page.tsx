@@ -61,8 +61,39 @@ export default function EventsPage() {
   }, [page, debouncedSearch, selectedType]);
 
   React.useEffect(() => {
-    void fetchEvents();
-  }, [fetchEvents]);
+    let active = true;
+    getUpcomingEvents({
+      page,
+      limit: 12,
+      search: debouncedSearch,
+      eventType: selectedType,
+    })
+      .then(({ events: fetched, meta }) => {
+        if (!active) return;
+        const now = Date.now();
+        const upcomingOnly = fetched.filter(
+          (ev) => new Date(ev.eventDate).getTime() > now
+        );
+        setEvents(upcomingOnly);
+        setTotalPages(Math.max(1, meta.totalPages));
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load upcoming events."
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [page, debouncedSearch, selectedType]);
 
   const sortedEvents = React.useMemo(() => {
     const copy = [...events];

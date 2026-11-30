@@ -27,11 +27,7 @@ export function EventForm({
   mode = "create",
   onCancel,
 }: EventFormProps) {
-  const [minDate, setMinDate] = React.useState("");
-
-  React.useEffect(() => {
-    setMinDate(getMinFutureDateTimeLocal());
-  }, []);
+  const [minDate] = React.useState(() => getMinFutureDateTimeLocal());
 
   const {
     register,

@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kindora — Together We Make a Difference
 
-## Getting Started
+A modern, community-driven Social Development Events Platform where people can create, discover, join, and manage local volunteering and social impact activities.
 
-First, run the development server:
+- **Live Website URL:** [https://kindora-community.vercel.app](https://kindora-community.vercel.app)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Project Overview
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Kindora connects volunteers, organizers, and neighborhoods to turn small local actions into lasting community change. Whether organizing a lakeside cleanup, a tree plantation drive, a winter clothing distribution, or a neighborhood food drive, Kindora provides a clean, accessible, and responsive experience from discovery to participation.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Main Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Authentication & Session Persistence:** Email/password and Google OAuth authentication powered by Better Auth with MongoDB persistence, protected private routes, and automatic intended-destination redirects.
+- **Upcoming Events Discovery:** Browse upcoming community service events with real-time title search, category filtering (`Cleanup`, `Plantation`, `Donation`, `Education`, `Healthcare`, `Community`, `Food Drive`, `Disaster Relief`), and date sorting.
+- **Event Details & One-Click Joining:** View full event banners, organizer details, and volunteer lists, and join upcoming events with duplicate-join prevention and live participant updates.
+- **Create & Manage Events:** Protected organizer dashboard to publish new events with future-date validation, edit existing event details in-place, and safely delete events with confirmation dialogs.
+- **Joined Events & Profile Management:** Track all registered volunteer activities sorted by event date, update display name and profile photo, and view personal participation statistics.
+- **Global Light & Dark Theme:** Persistent theme switching without hydration flash, designed with accessible contrast in deep forest green and emerald accents.
 
-## Learn More
+## Technology Stack
 
-To learn more about Next.js, take a look at the following resources:
+- **Framework:** Next.js 16 (App Router) & React 19
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS v4
+- **Authentication:** Better Auth + MongoDB Adapter + HMAC-signed JWT backend bridge
+- **Forms & Validation:** React Hook Form + Zod
+- **HTTP Client:** Axios
+- **Animations & Icons:** Framer Motion + Lucide React
+- **Notifications & Theming:** Sonner + `next-themes`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Installation Instructions
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd my-fontent-client
+   ```
 
-## Deploy on Vercel
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+3. **Configure environment variables:**
+   Copy `.env.example` to `.env` and fill in your values:
+   ```bash
+   cp .env.example .env
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+5. **Build for production:**
+   ```bash
+   npm run build
+   npm start
+   ```
+
+## Environment Variables
+
+| Variable | Description | Example |
+| --- | --- | --- |
+| `BETTER_AUTH_URL` | Base URL of the Next.js frontend | `http://localhost:3000` |
+| `NEXT_PUBLIC_APP_URL` | Public frontend URL for auth client | `http://localhost:3000` |
+| `NEXT_PUBLIC_API_URL` | Backend REST API base URL | `http://localhost:5000` |
+| `BETTER_AUTH_SECRET` | Shared secret for Better Auth & backend HMAC token exchange | `32+ char secret` |
+| `MONGODB_URI` | MongoDB connection string for Better Auth | `mongodb+srv://...` |
+| `DB_NAME` | MongoDB database name | `kindora_db` |
+| `GOOGLE_CLIENT_ID` | Google OAuth Client ID (optional) | `...apps.googleusercontent.com` |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret (optional) | `...` |
+
+## Screenshots
+
+- **Home Page (Hero, Stats, Recent Events & Community Gallery):** `/images/screenshots/home.png`
+- **Upcoming Events & Filters:** `/images/screenshots/events.png`
+- **Event Details & Volunteer Roster:** `/images/screenshots/event-details.png`
+- **Organizer Manage Events Dashboard:** `/images/screenshots/manage-events.png`

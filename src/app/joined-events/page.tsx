@@ -28,6 +28,7 @@ export default function JoinedEventsPage() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [sortOrder, setSortOrder] = React.useState<"asc" | "desc">("asc");
+  const [nowMs] = React.useState(() => Date.now());
 
   const loadJoined = React.useCallback(async () => {
     try {
@@ -47,8 +48,28 @@ export default function JoinedEventsPage() {
   }, []);
 
   React.useEffect(() => {
-    void loadJoined();
-  }, [loadJoined]);
+    let active = true;
+    getMyJoinedEvents()
+      .then((data) => {
+        if (!active) return;
+        setItems(data);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load your joined events."
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const sortedItems = React.useMemo(() => {
     const copy = [...items];
@@ -117,7 +138,7 @@ export default function JoinedEventsPage() {
               {sortedItems.map((item) => {
                 const ev = item.event;
                 if (!ev) return null;
-                const isPast = new Date(ev.eventDate).getTime() <= Date.now();
+                const isPast = new Date(ev.eventDate).getTime() <= nowMs;
 
                 return (
                   <article

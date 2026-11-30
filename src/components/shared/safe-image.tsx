@@ -17,11 +17,8 @@ export function SafeImage({
   className,
   fallbackText,
 }: SafeImageProps) {
-  const [hasError, setHasError] = React.useState(false);
-
-  React.useEffect(() => {
-    setHasError(false);
-  }, [src]);
+  const [erroredSrc, setErroredSrc] = React.useState<string | null>(null);
+  const hasError = Boolean(src && erroredSrc === src);
 
   if (!src || hasError) {
     return (
@@ -48,7 +45,7 @@ export function SafeImage({
     <img
       src={src}
       alt={alt}
-      onError={() => setHasError(true)}
+      onError={() => setErroredSrc(src)}
       className={cn("object-cover", className)}
       loading="lazy"
     />

@@ -33,10 +33,10 @@ export function Navbar() {
   const [loggingOut, setLoggingOut] = React.useState(false);
   const dropdownRef = React.useRef<HTMLDivElement>(null);
 
-  React.useEffect(() => {
+  const closeMenus = () => {
     setMobileOpen(false);
     setDropdownOpen(false);
-  }, [pathname]);
+  };
 
   React.useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -195,6 +195,7 @@ export function Navbar() {
                             <Link
                               key={item.href}
                               href={item.href}
+                              onClick={closeMenus}
                               role="menuitem"
                               className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#111827] transition-colors hover:bg-emerald-50 hover:text-[#14532D] dark:text-gray-200 dark:hover:bg-[#18271F] dark:hover:text-emerald-300"
                             >
@@ -281,6 +282,7 @@ export function Navbar() {
                   <Link
                     key={link.href}
                     href={link.href}
+                    onClick={closeMenus}
                     className={cn(
                       "block rounded-xl px-3.5 py-2.5 text-sm font-semibold",
                       isActive
@@ -323,6 +325,7 @@ export function Navbar() {
                       <Link
                         key={item.href}
                         href={item.href}
+                        onClick={closeMenus}
                         className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#111827] hover:bg-emerald-50 dark:text-gray-200 dark:hover:bg-[#18271F]"
                       >
                         <Icon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />

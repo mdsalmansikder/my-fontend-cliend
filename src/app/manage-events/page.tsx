@@ -64,8 +64,28 @@ export default function ManageEventsPage() {
   }, []);
 
   React.useEffect(() => {
-    void loadMyEvents();
-  }, [loadMyEvents]);
+    let active = true;
+    getMyCreatedEvents()
+      .then((data) => {
+        if (!active) return;
+        setEvents(data);
+        setError(null);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to load your created events."
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleUpdate = async (values: EventFormValues) => {
     if (!editingEvent) return;
