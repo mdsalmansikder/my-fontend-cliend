@@ -1,0 +1,79 @@
+import crypto from "node:crypto";
+import { headers } from "next/headers";
+import { NextResponse } from "next/server";
+import { auth } from "@/lib/auth";
+
+export async function GET() {
+  try {
+    const reqHeaders = await headers();
+    const session = await auth.api.getSession({
+      headers: reqHeaders,
+    });
+
+    if (!session?.user?.id || !session?.user?.email) {
+      return NextResponse.json(
+        { success: false, message: "Not authenticated" },
+        { status: 401 }
+      );
+    }
+
+    const secret = process.env.BETTER_AUTH_SECRET;
+    const apiBaseUrl =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+    if (!secret) {
+      return NextResponse.json(
+        { success: false, message: "Server auth configuration missing" },
+        { status: 500 }
+      );
+    }
+
+    const timestamp = Math.floor(Date.now() / 1000);
+    const email = session.user.email.toLowerCase();
+    const payload = `${session.user.id}:${email}:${timestamp}`;
+    const signature = crypto
+      .createHmac("sha256", secret)
+      .update(payload)
+      .digest("hex");
+
+    const response = await fetch(`${apiBaseUrl}/api/auth/token`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-signature": signature,
+      },
+      body: JSON.stringify({
+        authUserId: session.user.id,
+        email,
+        name: session.user.name || email.split("@")[0],
+        photoURL: session.user.image || undefined,
+        timestamp,
+      }),
+      cache: "no-store",
+    });
+
+    const data = await response.json().catch(() => null);
+
+    if (!response.ok || !data?.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            data?.message || "Failed to exchange session for backend token",
+        },
+        { status: response.status || 502 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: data.data,
+    });
+  } catch (error) {
+    console.error("Backend token bridge error:", error);
+    return NextResponse.json(
+      { success: false, message: "Unable to reach authentication backend" },
+      { status: 502 }
+    );
+  }
+}
