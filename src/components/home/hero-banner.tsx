@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { ArrowRight, CalendarPlus, Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 
 export function HeroBanner() {
+  const reduceMotion = useReducedMotion();
+
   return (
     <section className="relative overflow-hidden bg-[#0D2E1B] text-white">
       {/* Background Photography */}
@@ -21,8 +23,30 @@ export function HeroBanner() {
         className="absolute inset-0 bg-gradient-to-r from-[#0B2415]/95 via-[#14532D]/85 to-[#0D2E1B]/75"
         aria-hidden="true"
       />
+      <motion.div
+        initial={false}
+        animate={
+          reduceMotion
+            ? undefined
+            : { x: [0, -14, 0], y: [0, 18, 0], scale: [0.96, 1.06, 0.96] }
+        }
+        transition={{ duration: 22, ease: "easeInOut", repeat: Infinity }}
+        className="pointer-events-none absolute -right-24 -top-20 z-0 h-80 w-80 rounded-full bg-emerald-300/20 blur-3xl sm:h-[28rem] sm:w-[28rem]"
+        aria-hidden="true"
+      />
+      <motion.div
+        initial={false}
+        animate={
+          reduceMotion
+            ? undefined
+            : { x: [0, 14, 0], y: [0, -16, 0], scale: [1.04, 0.95, 1.04] }
+        }
+        transition={{ duration: 28, ease: "easeInOut", repeat: Infinity }}
+        className="pointer-events-none absolute -bottom-28 left-[36%] z-0 h-72 w-72 rounded-full bg-emerald-400/15 blur-3xl sm:h-96 sm:w-96"
+        aria-hidden="true"
+      />
 
-      <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-32">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}

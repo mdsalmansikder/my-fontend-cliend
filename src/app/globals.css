@@ -51,7 +51,115 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
   overflow-x: hidden;
+  isolation: isolate;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body::before,
+body::after {
+  position: fixed;
+  z-index: -1;
+  width: clamp(18rem, 42vw, 38rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  content: "";
+  filter: blur(85px);
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+body::before {
+  top: -18rem;
+  left: -18rem;
+  background: radial-gradient(circle, rgb(16 185 129 / 28%), transparent 68%);
+  animation: kindora-ambient-float 30s ease-in-out infinite alternate;
+}
+
+body::after {
+  right: -20rem;
+  bottom: -20rem;
+  background: radial-gradient(circle, rgb(20 83 45 / 22%), transparent 68%);
+  animation: kindora-ambient-float 36s ease-in-out -12s infinite alternate-reverse;
+}
+
+.dark body::before {
+  background: radial-gradient(circle, rgb(16 185 129 / 24%), transparent 68%);
+  opacity: 0.16;
+}
+
+.dark body::after {
+  background: radial-gradient(circle, rgb(52 211 153 / 18%), transparent 68%);
+  opacity: 0.12;
+}
+
+@keyframes kindora-ambient-float {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(8%, 6%, 0) scale(1.08);
+  }
+}
+
+.kindora-loading-orbit {
+  animation: kindora-loading-spin 1.6s linear infinite;
+}
+
+.kindora-loading-heart {
+  animation: kindora-loading-breathe 2.2s ease-in-out infinite;
+}
+
+.kindora-loading-progress::after {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, #10b981, transparent);
+  content: "";
+  animation: kindora-loading-progress 1.6s ease-in-out infinite;
+}
+
+@keyframes kindora-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes kindora-loading-breathe {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes kindora-loading-progress {
+  from {
+    transform: translateX(-120%);
+  }
+
+  to {
+    transform: translateX(260%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after,
+  .kindora-loading-orbit,
+  .kindora-loading-heart,
+  .kindora-loading-progress::after {
+    animation: none !important;
+  }
+
+  .kindora-loading-skeleton {
+    animation: none !important;
+  }
+
+  .kindora-loading-progress::after {
+    width: 100%;
+    opacity: 0.45;
+    transform: none;
+  }
 }
 
 /* Custom subtle scrollbars */
