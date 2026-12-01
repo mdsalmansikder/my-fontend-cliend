@@ -72,6 +72,12 @@ Kindora connects volunteers, organizers, and neighborhoods to turn small local a
 | `GOOGLE_CLIENT_ID` | Google OAuth Client ID (optional) | `...apps.googleusercontent.com` |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret (optional) | `...` |
 
+For local development, the frontend defaults to the backend at
+`http://localhost:5000` when `NEXT_PUBLIC_API_URL` (or the server-only
+`API_URL` for the token bridge) is not set. Set `NEXT_PUBLIC_API_URL` to the
+deployed backend origin for production; configure `API_URL` to the same origin
+if the server-side token bridge should use a different backend URL.
+
 ## Screenshots
 
 - **Home Page (Hero, Stats, Recent Events & Community Gallery):** `/images/screenshots/home.png`
