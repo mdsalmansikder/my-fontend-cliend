@@ -17,12 +17,14 @@ function requireUri(): string {
 
 function getClientPromise(): Promise<MongoClient> {
   if (!globalThis._mongoClientPromise) {
-    globalThis._mongoClientPromise = getClient()
-      .connect()
-      .catch((error) => {
-        globalThis._mongoClientPromise = undefined;
-        throw error;
-      });
+    const client = getClient();
+    globalThis._mongoClientPromise = client.connect().catch((error) => {
+      globalThis._mongoClientPromise = undefined;
+      if (globalThis._mongoClient === client) {
+        globalThis._mongoClient = undefined;
+      }
+      throw error;
+    });
   }
 
   return globalThis._mongoClientPromise;
