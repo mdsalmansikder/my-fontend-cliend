@@ -15,7 +15,7 @@ export async function updateMyProfile(
 ): Promise<UserProfile> {
   const payload: Record<string, string> = {};
   if (input.name !== undefined) payload.name = input.name.trim();
-  if (input.photoURL !== undefined && input.photoURL.trim() !== "") {
+  if (input.photoURL !== undefined) {
     payload.photoURL = input.photoURL.trim();
   }
 

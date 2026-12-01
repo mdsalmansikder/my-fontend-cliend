@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarCheck, FolderKanban, Mail, Save, User } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { useSession } from "@/lib/auth-client";
+import { updateUser, useSession } from "@/lib/auth-client";
 import { profileFormSchema, type ProfileFormValues } from "@/schemas/profile";
 import { getMyProfile, updateMyProfile } from "@/services/users";
 import { getMyCreatedEvents, getMyJoinedEvents } from "@/services/events";
@@ -89,7 +89,11 @@ export default function ProfilePage() {
   const onSubmit = async (values: ProfileFormValues) => {
     try {
       const updated = await updateMyProfile(values);
-      setProfile(updated);
+      setProfile((prev) => ({ ...updated, stats: prev?.stats }));
+      await updateUser({
+        name: values.name.trim(),
+        image: values.photoURL.trim() || undefined,
+      }).catch(() => undefined);
       toast.success("Profile updated successfully!");
     } catch (err) {
       toast.error(

@@ -19,6 +19,7 @@ export async function POST() {
 
     const secret = process.env.BETTER_AUTH_SECRET;
     const apiBaseUrl = (
+      process.env.API_URL ||
       process.env.NEXT_PUBLIC_API_URL ||
       "https://my-backend-server-lilac.vercel.app"
     ).replace(/\/+$/, "");
@@ -28,6 +29,19 @@ export async function POST() {
         { success: false, message: "Server auth configuration missing" },
         { status: 500 }
       );
+    }
+
+    const rawPhoto = session.user.image?.trim();
+    let validPhotoURL: string | undefined;
+    if (rawPhoto) {
+      try {
+        const parsedPhoto = new URL(rawPhoto);
+        if (parsedPhoto.protocol === "http:" || parsedPhoto.protocol === "https:") {
+          validPhotoURL = rawPhoto;
+        }
+      } catch {
+        validPhotoURL = undefined;
+      }
     }
 
     const timestamp = Math.floor(Date.now() / 1000);
@@ -48,7 +62,7 @@ export async function POST() {
         authUserId: session.user.id,
         email,
         name: session.user.name || email.split("@")[0],
-        photoURL: session.user.image || undefined,
+        photoURL: validPhotoURL,
         timestamp,
       }),
       cache: "no-store",

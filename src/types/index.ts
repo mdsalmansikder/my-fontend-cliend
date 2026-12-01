@@ -34,12 +34,12 @@ export interface EventItem {
   location: string;
   eventDate: string;
   organizerId: string;
-  organizerEmail: string;
+  organizerEmail?: string;
   organizerName: string;
   organizerPhoto?: string;
   participantsCount: number;
   createdAt: string;
-  updatedAt: string;
+  updatedAt?: string;
 }
 
 export interface EventParticipant {

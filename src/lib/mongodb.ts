@@ -1,6 +1,5 @@
-import { MongoClient, type Db } from "mongodb";
+import { MongoClient, ServerApiVersion, type Db } from "mongodb";
 
-const uri = process.env.MONGODB_URI;
 const dbName = process.env.DB_NAME || "kindora_db";
 
 declare global {
@@ -9,6 +8,7 @@ declare global {
 }
 
 function requireUri(): string {
+  const uri = process.env.MONGODB_URI?.trim();
   if (!uri) {
     throw new Error("MONGODB_URI environment variable is not defined");
   }
@@ -16,10 +16,13 @@ function requireUri(): string {
 }
 
 function getClientPromise(): Promise<MongoClient> {
-  requireUri();
-
   if (!globalThis._mongoClientPromise) {
-    globalThis._mongoClientPromise = getClient().connect();
+    globalThis._mongoClientPromise = getClient()
+      .connect()
+      .catch((error) => {
+        globalThis._mongoClientPromise = undefined;
+        throw error;
+      });
   }
 
   return globalThis._mongoClientPromise;
@@ -30,10 +33,20 @@ function getClientPromise(): Promise<MongoClient> {
  * not open sockets, so this stays synchronous without leaking connections.
  */
 function getClient(): MongoClient {
-  requireUri();
+  const uri = requireUri();
 
   if (!globalThis._mongoClient) {
-    globalThis._mongoClient = new MongoClient(uri!);
+    globalThis._mongoClient = new MongoClient(uri, {
+      serverApi: {
+        version: ServerApiVersion.v1,
+        strict: true,
+        deprecationErrors: true,
+      },
+      maxPoolSize: 10,
+      minPoolSize: 0,
+      serverSelectionTimeoutMS: 10000,
+      socketTimeoutMS: 45000,
+    });
   }
 
   return globalThis._mongoClient;

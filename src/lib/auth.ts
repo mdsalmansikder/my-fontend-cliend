@@ -1,44 +1,82 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { MongoClient } from "mongodb";
+import { getMongoDbSync } from "./mongodb";
 
-const dbName = process.env.DB_NAME || "kindora_db";
+function normalizeOrigin(value?: string | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const withProtocol = /^https?:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
+  try {
+    return new URL(withProtocol).origin;
+  } catch {
+    return null;
+  }
+}
 
-declare global {
-  var _betterAuthMongoClient: MongoClient | undefined;
+function resolveBaseURL(): string {
+  return (
+    normalizeOrigin(process.env.BETTER_AUTH_URL) ||
+    normalizeOrigin(process.env.NEXT_PUBLIC_APP_URL) ||
+    normalizeOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL) ||
+    normalizeOrigin(process.env.VERCEL_URL) ||
+    "http://localhost:3000"
+  );
+}
+
+function resolveTrustedOrigins(baseURL: string): string[] {
+  const origins = new Set<string>([baseURL]);
+  const candidates = [
+    process.env.BETTER_AUTH_URL,
+    process.env.NEXT_PUBLIC_APP_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_URL,
+    ...(process.env.TRUSTED_ORIGINS?.split(",") ?? []),
+  ];
+
+  if (process.env.NODE_ENV !== "production") {
+    candidates.push("http://localhost:3000", "http://127.0.0.1:3000");
+  }
+
+  for (const candidate of candidates) {
+    const origin = normalizeOrigin(candidate);
+    if (origin) origins.add(origin);
+  }
+
+  return Array.from(origins);
 }
 
 function createAuth() {
-  const mongoUri = process.env.MONGODB_URI;
-  if (!mongoUri) {
+  if (!process.env.MONGODB_URI?.trim()) {
     throw new Error(
       "MONGODB_URI environment variable is required to initialize Better Auth"
     );
   }
 
-  const authSecret = process.env.BETTER_AUTH_SECRET;
+  const authSecret = process.env.BETTER_AUTH_SECRET?.trim();
   if (!authSecret) {
     throw new Error(
       "BETTER_AUTH_SECRET environment variable is required to initialize Better Auth"
     );
   }
 
-  const client =
-    globalThis._betterAuthMongoClient ?? new MongoClient(mongoUri);
-  if (process.env.NODE_ENV !== "production") {
-    globalThis._betterAuthMongoClient = client;
-  }
-
-  const db = client.db(dbName);
-  const googleClientId = process.env.GOOGLE_CLIENT_ID;
-  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const { client, db } = getMongoDbSync();
+  const baseURL = resolveBaseURL();
+  const trustedOrigins = resolveTrustedOrigins(baseURL);
+  const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 
   return betterAuth({
+    appName: "Kindora",
     database: mongodbAdapter(db, {
       client,
+      transaction: false,
     }),
     secret: authSecret,
-    baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+    baseURL,
+    trustedOrigins,
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: false,
