@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarCheck, FolderKanban, Mail, Save, User } from "lucide-react";
 import { motion } from "framer-motion";
@@ -27,7 +27,7 @@ export default function ProfilePage() {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
@@ -37,8 +37,8 @@ export default function ProfilePage() {
     },
   });
 
-  const watchedName = watch("name");
-  const watchedPhoto = watch("photoURL");
+  const watchedName = useWatch({ control, name: "name" });
+  const watchedPhoto = useWatch({ control, name: "photoURL" });
 
   React.useEffect(() => {
     let active = true;

@@ -41,18 +41,43 @@ export async function getBackendToken(forceRefresh = false): Promise<string | nu
         cache: "no-store",
       });
 
+      const json = await res.json().catch(() => null);
+
       if (!res.ok) {
         cachedToken = null;
-        return null;
+        if (res.status === 401) {
+          return null;
+        }
+
+        throw new ApiClientError(
+          json?.message || "Unable to exchange your session for an API token.",
+          res.status,
+          res.status >= 500 ? "SERVER_ERROR" : "AUTH_TOKEN_ERROR"
+        );
       }
 
-      const json = await res.json();
-      const token = json?.data?.token as string | undefined;
-      cachedToken = token || null;
+      const token = json?.data?.token;
+      if (typeof token !== "string" || token.length === 0) {
+        throw new ApiClientError(
+          "The authentication server returned an invalid token response.",
+          502,
+          "INVALID_AUTH_RESPONSE"
+        );
+      }
+
+      cachedToken = token;
       return cachedToken;
-    } catch {
+    } catch (error) {
       cachedToken = null;
-      return null;
+      if (error instanceof ApiClientError) {
+        throw error;
+      }
+
+      throw new ApiClientError(
+        "Unable to reach the authentication server. Please try again.",
+        0,
+        "NETWORK_ERROR"
+      );
     } finally {
       tokenPromise = null;
     }

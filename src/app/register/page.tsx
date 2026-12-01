@@ -9,6 +9,7 @@ import { Eye, EyeOff, HeartHandshake, UserPlus } from "lucide-react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { signUp, useSession } from "@/lib/auth-client";
+import { getSafeRedirectPath } from "@/lib/utils";
 import { registerSchema, type RegisterFormValues } from "@/schemas/auth";
 import { clearBackendTokenCache } from "@/services/api";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ import { Input } from "@/components/ui/input";
 function RegisterFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirect") || "/";
+  const redirectTo = getSafeRedirectPath(searchParams.get("redirect"));
   const { data: session, isPending: sessionLoading } = useSession();
 
   const [showPassword, setShowPassword] = React.useState(false);
