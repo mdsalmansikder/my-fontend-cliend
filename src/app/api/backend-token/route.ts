@@ -18,8 +18,10 @@ export async function POST() {
     }
 
     const secret = process.env.BETTER_AUTH_SECRET;
-    const apiBaseUrl =
-      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+    const apiBaseUrl = (
+      process.env.NEXT_PUBLIC_API_URL ||
+      "https://my-backend-server-lilac.vercel.app"
+    ).replace(/\/+$/, "");
 
     if (!secret) {
       return NextResponse.json(

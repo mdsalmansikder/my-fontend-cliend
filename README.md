@@ -65,7 +65,7 @@ Kindora connects volunteers, organizers, and neighborhoods to turn small local a
 | --- | --- | --- |
 | `BETTER_AUTH_URL` | Base URL of the Next.js frontend | `http://localhost:3000` |
 | `NEXT_PUBLIC_APP_URL` | Public frontend URL for auth client | `http://localhost:3000` |
-| `NEXT_PUBLIC_API_URL` | Backend REST API base URL | `http://localhost:5000` |
+| `NEXT_PUBLIC_API_URL` | Backend REST API base URL | `https://my-backend-server-lilac.vercel.app` |
 | `BETTER_AUTH_SECRET` | Shared secret for Better Auth & backend HMAC token exchange | `32+ char secret` |
 | `MONGODB_URI` | MongoDB connection string for Better Auth | `mongodb+srv://...` |
 | `DB_NAME` | MongoDB database name | `kindora_db` |

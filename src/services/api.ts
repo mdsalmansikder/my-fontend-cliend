@@ -1,7 +1,8 @@
 import axios, { AxiosError, type AxiosRequestConfig } from "axios";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  (process.env.NEXT_PUBLIC_API_URL ||
+    "https://my-backend-server-lilac.vercel.app").replace(/\/+$/, "");
 
 export class ApiClientError extends Error {
   status: number;

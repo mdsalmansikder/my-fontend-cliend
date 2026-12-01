@@ -129,6 +129,19 @@ export async function joinEvent(id: string): Promise<EventParticipant> {
   return res.data;
 }
 
+export interface LeaveEventResult {
+  eventId: string;
+  participantsCount: number;
+}
+
+export async function leaveEvent(id: string): Promise<LeaveEventResult> {
+  const res = await protectedRequest<ApiResponse<LeaveEventResult>>({
+    method: "DELETE",
+    url: `/api/events/${id}/leave`,
+  });
+  return res.data;
+}
+
 export async function getMyJoinedEvents(): Promise<JoinedEventItem[]> {
   const res = await protectedRequest<ApiResponse<JoinedEventItem[]>>({
     method: "GET",

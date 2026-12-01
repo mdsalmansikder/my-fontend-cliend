@@ -51,14 +51,22 @@ export interface EventParticipant {
   joinedAt: string;
 }
 
+/**
+ * Shape returned by `GET /api/participants/my-events`.
+ * The embedded `event` uses the same projection as the event list endpoints.
+ */
 export interface JoinedEventItem {
   _id: string;
-  eventId: string;
-  userId: string;
-  userEmail: string;
-  userName: string;
   joinedAt: string;
   event: EventItem;
+}
+
+export interface PlatformStats {
+  totalEvents: number;
+  upcomingEvents: number;
+  completedActivities: number;
+  activeVolunteers: number;
+  communitiesReached: number;
 }
 
 export interface UserProfile {

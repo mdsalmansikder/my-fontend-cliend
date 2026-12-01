@@ -10,6 +10,7 @@ import {
   Clock,
   HandHeart,
   MapPin,
+  UserMinus,
   Users,
 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -20,6 +21,7 @@ import {
   getEventById,
   getEventParticipants,
   joinEvent,
+  leaveEvent,
 } from "@/services/events";
 import {
   cn,
@@ -45,6 +47,7 @@ function EventDetailsContent() {
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [joining, setJoining] = React.useState(false);
+  const [leaving, setLeaving] = React.useState(false);
   const [nowMs] = React.useState(() => Date.now());
 
   React.useEffect(() => {
@@ -110,6 +113,33 @@ function EventDetailsContent() {
       );
     } finally {
       setJoining(false);
+    }
+  };
+
+  const handleLeave = async () => {
+    const email = session?.user?.email?.toLowerCase();
+    if (!session?.user || !email) {
+      toast.info("Please sign in to manage your registration.");
+      router.push(`/login?redirect=${encodeURIComponent(`/events/${eventId}`)}`);
+      return;
+    }
+
+    try {
+      setLeaving(true);
+      const result = await leaveEvent(eventId);
+      setParticipants((prev) =>
+        prev.filter((p) => p.userEmail.toLowerCase() !== email)
+      );
+      setEvent((prev) =>
+        prev ? { ...prev, participantsCount: result.participantsCount } : prev
+      );
+      toast.success("You have left this event.");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not leave event."
+      );
+    } finally {
+      setLeaving(false);
     }
   };
 
@@ -297,14 +327,27 @@ function EventDetailsContent() {
                 </div>
 
                 {hasJoined ? (
-                  <Button
-                    variant="secondary"
-                    className="w-full cursor-default text-emerald-700 dark:text-emerald-300"
-                    disabled
-                  >
-                    <CheckCircle2 className="h-4.5 w-4.5" />
-                    Already Joined
-                  </Button>
+                  <div className="space-y-2.5">
+                    <Button
+                      variant="secondary"
+                      className="w-full cursor-default text-emerald-700 dark:text-emerald-300"
+                      disabled
+                    >
+                      <CheckCircle2 className="h-4.5 w-4.5" />
+                      Already Joined
+                    </Button>
+                    {!isPast && (
+                      <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={handleLeave}
+                        isLoading={leaving}
+                      >
+                        <UserMinus className="h-4.5 w-4.5" />
+                        Leave Event
+                      </Button>
+                    )}
+                  </div>
                 ) : isPast ? (
                   <Button variant="secondary" className="w-full" disabled>
                     Event Has Ended
