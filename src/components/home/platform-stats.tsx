@@ -3,7 +3,7 @@
 import * as React from "react";
 import { CalendarCheck2, Globe2, HeartHandshake, Users } from "lucide-react";
 import { motion } from "framer-motion";
-import { getUpcomingEvents } from "@/services/events";
+import { getPlatformStats } from "@/services/stats";
 
 interface StatItem {
   label: string;
@@ -12,57 +12,57 @@ interface StatItem {
 }
 
 export function PlatformStats() {
-  const [totalEvents, setTotalEvents] = React.useState<number | null>(null);
-  const [activeVolunteers, setActiveVolunteers] = React.useState<number | null>(
-    null
-  );
-  const [communitiesCount, setCommunitiesCount] = React.useState<number | null>(
-    null
-  );
+  const [stats, setStats] = React.useState<{
+    totalEvents: number;
+    activeVolunteers: number;
+    communitiesReached: number;
+    completedActivities: number;
+  } | null>(null);
 
   React.useEffect(() => {
     let active = true;
-    getUpcomingEvents({ page: 1, limit: 50 })
-      .then(({ events, meta }) => {
+    getPlatformStats()
+      .then((data) => {
         if (!active) return;
-        setTotalEvents(meta.total || events.length);
-        const totalJoined = events.reduce(
-          (sum, e) => sum + (e.participantsCount ?? 0),
-          0
-        );
-        setActiveVolunteers(totalJoined > 0 ? totalJoined : null);
-        const uniqueLocations = new Set(
-          events.map((e) => e.location.split(",")[0].trim().toLowerCase())
-        );
-        setCommunitiesCount(uniqueLocations.size > 0 ? uniqueLocations.size : null);
+        setStats({
+          totalEvents: data.totalEvents,
+          activeVolunteers: data.activeVolunteers,
+          communitiesReached: data.communitiesReached,
+          completedActivities: data.completedActivities,
+        });
       })
       .catch(() => {
-        // Keep graceful defaults when backend is unavailable
+        // Keep null so the band renders an honest placeholder instead of
+        // inventing figures when the API is unavailable.
+        if (active) setStats(null);
       });
     return () => {
       active = false;
     };
   }, []);
 
-  const stats: StatItem[] = [
+  const format = (value: number | undefined) =>
+    value === undefined ? "—" : `${value}+`;
+
+  const statItems: StatItem[] = [
     {
       label: "Total Events",
-      value: totalEvents !== null ? `${totalEvents}+` : "48+",
+      value: format(stats?.totalEvents),
       icon: CalendarCheck2,
     },
     {
       label: "Active Volunteers",
-      value: activeVolunteers !== null ? `${activeVolunteers}+` : "1,250+",
+      value: format(stats?.activeVolunteers),
       icon: Users,
     },
     {
       label: "Communities Reached",
-      value: communitiesCount !== null ? `${communitiesCount}+` : "32+",
+      value: format(stats?.communitiesReached),
       icon: Globe2,
     },
     {
       label: "Completed Activities",
-      value: "320+",
+      value: format(stats?.completedActivities),
       icon: HeartHandshake,
     },
   ];
@@ -70,7 +70,7 @@ export function PlatformStats() {
   return (
     <section className="relative z-10 -mt-8 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
-        {stats.map((stat, idx) => {
+        {statItems.map((stat, idx) => {
           const Icon = stat.icon;
           return (
             <motion.div

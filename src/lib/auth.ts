@@ -2,7 +2,20 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { MongoClient } from "mongodb";
 
-const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017";
+const mongoUri = process.env.MONGODB_URI;
+if (!mongoUri) {
+  throw new Error(
+    "MONGODB_URI environment variable is required to initialize Better Auth"
+  );
+}
+
+const authSecret = process.env.BETTER_AUTH_SECRET;
+if (!authSecret) {
+  throw new Error(
+    "BETTER_AUTH_SECRET environment variable is required to initialize Better Auth"
+  );
+}
+
 const dbName = process.env.DB_NAME || "kindora_db";
 
 declare global {
@@ -24,7 +37,7 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
   }),
-  secret: process.env.BETTER_AUTH_SECRET,
+  secret: authSecret,
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
   emailAndPassword: {
     enabled: true,
