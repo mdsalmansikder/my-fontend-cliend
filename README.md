@@ -65,7 +65,8 @@ Kindora connects volunteers, organizers, and neighborhoods to turn small local a
 | --- | --- | --- |
 | `BETTER_AUTH_URL` | Base URL of the Next.js frontend | `http://localhost:3000` |
 | `NEXT_PUBLIC_APP_URL` | Public frontend URL for auth client | `http://localhost:3000` |
-| `NEXT_PUBLIC_API_URL` | Backend REST API base URL | `https://my-backend-server-lilac.vercel.app` |
+| `NEXT_PUBLIC_API_URL` | Backend REST API base URL | `http://localhost:5000` |
+| `API_URL` | Optional server-only backend URL used by the token bridge | `http://localhost:5000` |
 | `BETTER_AUTH_SECRET` | Shared secret for Better Auth & backend HMAC token exchange | `32+ char secret` |
 | `MONGODB_URI` | MongoDB connection string for Better Auth | `mongodb+srv://...` |
 | `DB_NAME` | MongoDB database name | `kindora_db` |
@@ -77,6 +78,13 @@ For local development, the frontend defaults to the backend at
 `API_URL` for the token bridge) is not set. Set `NEXT_PUBLIC_API_URL` to the
 deployed backend origin for production; configure `API_URL` to the same origin
 if the server-side token bridge should use a different backend URL.
+
+For Vercel, set `NEXT_PUBLIC_API_URL` and `API_URL` to the backend's public
+origin, `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the frontend's public
+origin, and `CLIENT_URL` on the backend to that exact frontend origin. Set
+`MONGODB_URI` and the existing `DB_NAME` for the frontend's Better Auth
+adapter, and use the same `BETTER_AUTH_SECRET` in both deployments. Keep MongoDB
+credentials and all other secrets in server-only environment variables.
 
 ## Screenshots
 
