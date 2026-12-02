@@ -86,6 +86,14 @@ origin, and `CLIENT_URL` on the backend to that exact frontend origin. Set
 adapter, and use the same `BETTER_AUTH_SECRET` in both deployments. Keep MongoDB
 credentials and all other secrets in server-only environment variables.
 
+If Vercel logs `MONGODB_URI environment variable is not defined` during login,
+add `MONGODB_URI` in **Vercel → Project → Settings → Environment Variables**.
+Use the MongoDB connection string for the Better Auth database; do not prefix
+it with `NEXT_PUBLIC_`. Make sure the variable is enabled for the deployment
+environment you are testing (Production, Preview, or Development), then create
+a new deployment so the function receives the updated value. Also verify that
+the MongoDB cluster permits connections from your hosting environment.
+
 ## Screenshots
 
 - **Home Page (Hero, Stats, Recent Events & Community Gallery):** `/images/screenshots/home.png`
